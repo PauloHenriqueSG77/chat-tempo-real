@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat em tempo real — Paulo Henrique ツ</title>
+<meta name="description" content="Chat em tempo real com WebSocket, salas e usuários online. Projeto de estudo de Paulo Henrique.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="layout">
+  <header>
+    <p class="tag">WebSocket · Salas · Online</p>
+    <h1>Chat em tempo real</h1>
+    <p class="sub">Escolha um apelido e uma sala. Sem cadastro e sem senha — apelido não é identidade, então não compartilhe dados sensíveis aqui.</p>
+  </header>
+
+  <section class="join" aria-label="Entrar na sala">
+    <label>Apelido
+      <input id="name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
+    </label>
+    <label>Sala
+      <input id="room" type="text" maxlength="30" value="geral" list="rooms">
+      <datalist id="rooms">
+        <option value="geral"></option>
+        <option value="dados"></option>
+        <option value="java"></option>
+        <option value="estudos"></option>
+      </datalist>
+    </label>
+    <button id="join" type="button">Entrar</button>
+    <p id="status" role="status">Desconectado.</p>
+  </section>
+
+  <section class="chat" aria-label="Conversa">
+    <aside>
+      <h2>Online <span id="online-count">0</span></h2>
+      <ul id="online"></ul>
+    </aside>
+    <div class="conversation">
+      <div id="messages" aria-live="polite"></div>
+      <div class="composer">
+        <input id="text" type="text" maxlength="500" placeholder="Escreva uma mensagem…" disabled>
+        <button id="send" type="button" disabled>Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Projeto de estudo · histórico só em memória</span>
+    <span class="oguro">oguro</span>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# Chat em tempo real
+
+Projeto de estudo do portfólio de **Paulo Henrique ツ**: chat com WebSocket,
+salas, usuários online e histórico recente, usando só os módulos nativos
+do Node.js — sem dependência externa.
+
+## O que funciona
+
+- Entrar com apelido em uma sala (`geral`, `dados`, `java`, `estudos` ou outra).
+- Ver quem está online na sala, em tempo real.
+- Enviar e receber mensagens sem recarregar a página.
+- Receber o histórico recente ao entrar (últimas 100 mensagens da sala).
+- Trocar de sala sem reconectar; aviso quando alguém entra ou sai.
+- Reconectar pelo botão **Entrar** se a conexão cair.
+
+## Como rodar
+
+Requer Node.js 18 ou mais novo.
+
+```bash
+npm test
+npm start
+```
+
+Depois abra `http://127.0.0.1:3000` em duas abas ou navegadores, entre com
+apelidos diferentes na mesma sala e converse.
+
+Para ouvir em outro endereço/porta:
+
+```bash
+HOST=0.0.0.0 PORT=3000 npm start
+```
+
+> Abrir para a rede local expõe um chat **sem login**. Use só em rede
+> própria e para estudo.
+
+## Como está organizado
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `src/server.js` | HTTP, arquivos públicos, regras de join/mensagem/presença |
+| `src/websocket.js` | Handshake e frames WebSocket (RFC 6455) |
+| `src/chat-rooms.js` | Salas, membros online e histórico em memória |
+| `src/validation.js` | Validação de apelido, sala e mensagem; escape HTML |
+| `src/rate-limit.js` | Limite de mensagens por conexão |
+| `public/` | Página, estilo e cliente do navegador |
+| `test/chat.test.js` | Testes unitários e de integração |
+
+## Decisões e limites honestos
+
+- **Histórico em memória**: simples e sem gravar conversa em disco, mas
+  some ao reiniciar o servidor e não escala para várias instâncias.
+  O próximo passo natural seria SQLite com consultas parametrizadas.
+- **Sem login**: apelido é só nome de exibição. Qualquer pessoa pode usar
+  qualquer apelido, então isto **não** é chat privado nem de produção.
+- **WebSocket na mão**: implementar o protocolo ensina como ele funciona,
+  mas em produção uma biblioteca mantida (como `ws`) seria a escolha certa.
+- **Sem deploy público**: rodando local, sem custo de nuvem.
+
+## Segurança aplicada
+
+Critérios definidos para todos os projetos do portfólio:
+
+- Nenhum segredo no frontend; não há chave nem senha no projeto.
+- Apelido, sala e mensagem validados por tipo, tamanho e formato.
+- Mensagem de usuário é dado, nunca ordem nem HTML: a página exibe com
+  `textContent` e há `escapeHtml` testado como segunda barreira (XSS).
+- Sala isola membros e histórico; quem não entrou não recebe mensagem.
+- Origem cruzada não abre WebSocket; só a própria página conecta.
+- Limite de 20 eventos a cada 10 segundos por conexão, payload máximo de
+  16 KB, teto de conexões e heartbeat para encerrar conexão morta.
+- HTTP serve uma lista fechada de arquivos (sem caminho livre nem rota
+  administrativa) e responde erro genérico, sem detalhe interno.
+- Cabeçalhos `Content-Security-Policy`, `X-Content-Type-Options`,
+  `X-Frame-Options` e `Referrer-Policy` em todas as respostas.
+
+## Testes
+
+`npm test` roda a suíte com o test runner nativo do Node: validação,
+escape HTML, rate limit, isolamento de salas, teto de histórico, frames
+WebSocket e integração completa com clientes reais (join, presença,
+mensagem, histórico, erro genérico e limite de flood).
+
+---
+
+<sub>oguro</sub>
