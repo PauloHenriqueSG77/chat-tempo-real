@@ -33,6 +33,19 @@ respostas automáticas simuladas (dá para desligar). Presença de verdade
 continua sendo só a das abas do mesmo navegador — perfil de teste não é
 pessoa conectada, e isso está escrito na própria página.
 
+A demo também tem **cadastro local** e **alertas**, em seções próprias
+(Perfis de teste, Criar cadastro, Alertas, Sala). O cadastro fica só no
+`localStorage` do navegador — nome, sala favorita e bio, sem servidor e
+sem existir em outro aparelho. Senha é opcional e só de demonstração:
+guardamos apenas hash SHA-256 com salt, nunca o texto, e a página avisa
+para não usar senha real (hash local não protege contra quem tem acesso
+ao navegador). Os alertas avisam quando alguém entra ou manda mensagem
+em outra aba deste navegador, ou quando um perfil de teste responde:
+alerta visual na página, som curto opcional, contador no título da aba
+e Notification API com permissão do usuário. Limite honesto: sem
+servidor ligado não há push — uso em outro aparelho ou com a página
+fechada não alerta; isso exigiria o servidor WebSocket em produção.
+
 ## Como rodar
 
 Requer Node.js 18 ou mais novo.
