@@ -23,6 +23,16 @@ real é o servidor WebSocket deste repositório, rodando local. Hospedar o
 servidor de verdade exigiria um serviço com processo ligado (custo ou
 conta nova), então a troca foi: demo verificável no ar + código real aqui.
 
+Para testar sozinho, a demo traz **8 perfis fictícios já cadastrados**
+(sem senha, sem conta, presença simulada e marcada na tela): Ana (teste)
+e Elisa (teste) na sala `dados`; Bruno (teste) e Gabi (teste) em `java`;
+Carla (teste) e Felipe (teste) em `geral`; Diego (teste) e Heitor
+(teste) em `estudos`. Clicar em um perfil entra rápido na sala dele, que
+já abre com mensagens de exemplo marcadas “exemplo / perfil fictício” e
+respostas automáticas simuladas (dá para desligar). Presença de verdade
+continua sendo só a das abas do mesmo navegador — perfil de teste não é
+pessoa conectada, e isso está escrito na própria página.
+
 ## Como rodar
 
 Requer Node.js 18 ou mais novo.
