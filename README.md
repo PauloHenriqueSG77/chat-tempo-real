@@ -13,6 +13,16 @@ do Node.js — sem dependência externa.
 - Trocar de sala sem reconectar; aviso quando alguém entra ou sai.
 - Reconectar pelo botão **Entrar** se a conexão cair.
 
+## Demo hospedada
+
+**https://paulohenriquesg77.github.io/chat/** — página estática no GitHub
+Pages, grátis e sem cartão. Limite honesto: ela conversa entre **abas do
+mesmo navegador** (BroadcastChannel), com salas, presença e histórico
+local. Pessoas em outros aparelhos **não** se veem na demo; multiusuário
+real é o servidor WebSocket deste repositório, rodando local. Hospedar o
+servidor de verdade exigiria um serviço com processo ligado (custo ou
+conta nova), então a troca foi: demo verificável no ar + código real aqui.
+
 ## Como rodar
 
 Requer Node.js 18 ou mais novo.
@@ -55,7 +65,9 @@ HOST=0.0.0.0 PORT=3000 npm start
   qualquer apelido, então isto **não** é chat privado nem de produção.
 - **WebSocket na mão**: implementar o protocolo ensina como ele funciona,
   mas em produção uma biblioteca mantida (como `ws`) seria a escolha certa.
-- **Sem deploy público**: rodando local, sem custo de nuvem.
+- **Deploy público é demo local**: a página hospedada conversa só entre
+  abas do mesmo navegador; o servidor multiusuário roda local, sem custo
+  de nuvem. Não afirmar o contrário em nenhum lugar.
 
 ## Segurança aplicada
 
