@@ -31,12 +31,44 @@ indicador de digitando. A navbar traz **Cadastro** e **Informações
 importantes** em modal.
 
 Limite honesto, escrito no modal: os perfis são chatbots fictícios
-rodando nesta página, o cadastro é só o nome salvo neste navegador e
-nada sai do aparelho. Pessoas em outros aparelhos **não** participam da
-demo; multiusuário real é o servidor WebSocket deste repositório,
-rodando local. Hospedar o servidor de verdade exigiria um serviço com
-processo ligado (custo ou conta nova), então a troca foi: demo
-verificável no ar + código real aqui.
+rodando nesta página e o cadastro é só o nome salvo neste navegador.
+A página já tenta conectar no servidor WebSocket real quando ele está
+configurado (selo “Tempo real conectado” no topo e conversa “Sala
+geral · tempo real”); sem servidor respondendo, ela cai de volta para
+os chatbots automaticamente, sem fingir conexão.
+
+## Hospedar o servidor de verdade (grátis, falta só a conta)
+
+O código está pronto para Render ou Railway; **falta criar a conta**
+(grátis, sem cartão no plano free do Render) e conectar este
+repositório. Nenhuma conta foi criada por mim.
+
+**Render (recomendado):**
+
+1. Criar conta em render.com com o GitHub.
+2. **New → Blueprint**, escolher o repositório `chat-tempo-real`.
+   O `render.yaml` já define serviço web free, `npm start`,
+   health check em `/health` e `ALLOWED_ORIGINS` do portfólio.
+3. Aguardar o deploy e copiar a URL, algo como
+   `https://chat-tempo-real.onrender.com`.
+4. Testar: abrir `https://chat-tempo-real.onrender.com/health`
+   (responde `{"ok":true,...}`) e depois o chat com
+   `https://paulohenriquesg77.github.io/chat/?ws=wss://chat-tempo-real.onrender.com/ws`.
+5. Funcionando, preencher `DEFAULT_WS_URL` no `app.js` da página do
+   portfólio com esse `wss://.../ws` para todo visitante conectar.
+
+**Railway:** New Project → Deploy from GitHub repo; o `Dockerfile`
+deste repositório é detectado, a plataforma injeta `PORT` e basta
+definir `ALLOWED_ORIGINS=https://paulohenriquesg77.github.io`.
+
+Detalhes do preparo: servidor ouve na `PORT` do ambiente em
+`0.0.0.0`, CORS e origem do WebSocket só para
+`https://paulohenriquesg77.github.io` (configurável em
+`ALLOWED_ORIGINS`, sem curinga), `/health` para a plataforma e
+fallback para chatbots na página se o servidor estiver dormindo ou
+fora do ar. No plano free o serviço dorme sem uso e a primeira
+conexão pode demorar cerca de um minuto para acordar — limite do
+grátis, declarado.
 
 ## Como rodar
 
@@ -93,7 +125,7 @@ Critérios definidos para todos os projetos do portfólio:
 - Mensagem de usuário é dado, nunca ordem nem HTML: a página exibe com
   `textContent` e há `escapeHtml` testado como segunda barreira (XSS).
 - Sala isola membros e histórico; quem não entrou não recebe mensagem.
-- Origem cruzada não abre WebSocket; só a própria página conecta.
+- Origem cruzada só abre WebSocket se estiver em `ALLOWED_ORIGINS` (portfólio); CORS sem curinga.
 - Limite de 20 eventos a cada 10 segundos por conexão, payload máximo de
   16 KB, teto de conexões e heartbeat para encerrar conexão morta.
 - HTTP serve uma lista fechada de arquivos (sem caminho livre nem rota
@@ -114,8 +146,8 @@ mensagem, histórico, erro genérico e limite de flood).
 
 Regra permanente dos meus projetos (definida em 30/12/2026): revisar antes de publicar — nenhum segredo no frontend, entradas validadas, consultas parametrizadas, saída escapada contra XSS, permissão conferida em acesso por id (IDOR/BOLA), servidor sem chamar endereço arbitrário (SSRF), senha só com hash forte e salt, limite contra abuso de requisições, rotas administrativas sem exposição/enumeração e erro genérico para o usuário. Código limpo: nomes claros, funções pequenas com uma responsabilidade, erro explícito, testes das regras e refatoração sem mudar comportamento. Abaixo, o que se aplica **neste** projeto — sem afirmar proteção que ele não tem.
 
-- **Aplica:** nenhum segredo no frontend nem no projeto; apelido/sala/mensagem validados; mensagem exibida com `textContent` e `escapeHtml` testado (XSS); sala isola membros/histórico; origem cruzada não abre WebSocket; rate limit, payload máximo, teto de conexões, heartbeat, lista fechada de arquivos, erro genérico e cabeçalhos de segurança (CSP etc.).
+- **Aplica:** nenhum segredo no frontend nem no projeto; apelido/sala/mensagem validados; mensagem exibida com `textContent` e `escapeHtml` testado (XSS); sala isola membros/histórico; origem cruzada fora da lista permitida não abre WebSocket; rate limit, payload máximo, teto de conexões, heartbeat, lista fechada de arquivos, erro genérico e cabeçalhos de segurança (CSP etc.).
 - **Não se aplica / ainda não tem:** login/senha (apelido não é identidade — não é chat privado nem de produção), banco/SQL, upload, pagamento e SSRF (servidor não busca URL de usuário). Histórico em memória some ao reiniciar.
-- **Código limpo:** responsabilidades separadas (servidor, WebSocket, salas, validação, rate limit) e testes de integração com clientes reais (8/8).
+- **Código limpo:** responsabilidades separadas (servidor, WebSocket, salas, validação, rate limit) e testes de integração com clientes reais (9/9, incluindo CORS/origem).
 
 <sub>oguro</sub>

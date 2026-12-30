@@ -208,7 +208,7 @@ class WebSocketConnection {
 }
 
 // Liga o upgrade HTTP -> WebSocket no caminho /ws.
-function attachWebSocketServer(httpServer, { onConnection, maxPayload = 16_384 } = {}) {
+function attachWebSocketServer(httpServer, { onConnection, maxPayload = 16_384, allowedOrigins = [] } = {}) {
   httpServer.on('upgrade', (request, socket) => {
     const reject = (status) => {
       socket.write(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);
@@ -228,11 +228,13 @@ function attachWebSocketServer(httpServer, { onConnection, maxPayload = 16_384 }
     const version = request.headers['sec-websocket-version'];
     if (!key || version !== '13') { reject('400 Bad Request'); return; }
 
-    // Origem cruzada não abre socket: só a própria página do chat.
+    // Origem cruzada só abre socket se estiver na lista permitida
+    // (o portfólio no GitHub Pages) ou for a própria página do servidor.
     const origin = request.headers.origin;
     if (origin) {
       try {
-        if (new URL(origin).host !== request.headers.host) { reject('403 Forbidden'); return; }
+        const sameHost = new URL(origin).host === request.headers.host;
+        if (!sameHost && !allowedOrigins.includes(origin)) { reject('403 Forbidden'); return; }
       } catch {
         reject('403 Forbidden');
         return;

@@ -30,19 +30,32 @@ const SECURITY_HEADERS = {
   'Cache-Control': 'no-store',
 };
 
+const DEFAULT_ALLOWED_ORIGINS = ['https://paulohenriquesg77.github.io'];
+
+function parseAllowedOrigins(value) {
+  if (!value) return [...DEFAULT_ALLOWED_ORIGINS];
+  return value.split(',').map((item) => item.trim()).filter(Boolean);
+}
+
 function createChatServer({
   rooms = new ChatRooms(),
   rateLimit = { maxEvents: 20, windowMs: 10_000 },
   maxConnections = 200,
+  allowedOrigins = parseAllowedOrigins(process.env.ALLOWED_ORIGINS),
 } = {}) {
   const members = new Map(); // id -> { connection, name, room }
 
   const httpServer = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost');
+    // CORS só para origens permitidas (portfólio), nunca curinga.
+    const origin = request.headers.origin;
+    const corsHeaders = origin && allowedOrigins.includes(origin)
+      ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
+      : {};
 
     if (url.pathname === '/health') {
-      response.writeHead(200, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
-      response.end(JSON.stringify({ ok: true }));
+      response.writeHead(200, { 'Content-Type': 'application/json', ...SECURITY_HEADERS, ...corsHeaders });
+      response.end(JSON.stringify({ ok: true, service: 'chat-tempo-real' }));
       return;
     }
 
@@ -122,6 +135,7 @@ function createChatServer({
 
   attachWebSocketServer(httpServer, {
     maxPayload: 16_384,
+    allowedOrigins,
     onConnection(connection) {
       if (members.size >= maxConnections) {
         sendError(connection, 'Servidor cheio. Tente de novo em instantes.');
@@ -190,11 +204,12 @@ function createChatServer({
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  const host = process.env.HOST || '127.0.0.1';
+  // Hospedagem (Render/Railway) injeta PORT e exige ouvir em 0.0.0.0.
+  const host = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
   const { httpServer } = createChatServer();
   httpServer.listen(port, host, () => {
     console.log(`Chat em tempo real em http://${host}:${port}`);
   });
 }
 
-module.exports = { createChatServer };
+module.exports = { createChatServer, parseAllowedOrigins, DEFAULT_ALLOWED_ORIGINS };

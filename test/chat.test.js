@@ -10,7 +10,7 @@ const { validateName, validateRoom, validateMessage, escapeHtml } = require('../
 const { RateLimiter } = require('../src/rate-limit');
 const { ChatRooms } = require('../src/chat-rooms');
 const { FrameParser, encodeFrame, OPCODES } = require('../src/websocket');
-const { createChatServer } = require('../src/server');
+const { createChatServer, parseAllowedOrigins } = require('../src/server');
 
 test('validação aceita entrada boa e recusa abuso', () => {
   assert.deepEqual(validateName('  Paulo   H '), { ok: true, value: 'Paulo H' });
@@ -82,8 +82,9 @@ test('frames mascarados do cliente são lidos e payload grande é recusado', () 
 
 // Cliente WebSocket mínimo para o teste de integração, sem dependência.
 class TestClient {
-  constructor(port) {
+  constructor(port, origin = null) {
     this.port = port;
+    this.origin = origin;
     this.messages = [];
     this.waiters = [];
     this.parser = new FrameParser({ requireMask: false, maxPayload: 65_536 });
@@ -100,6 +101,7 @@ class TestClient {
           'Connection: Upgrade',
           `Sec-WebSocket-Key: ${key}`,
           'Sec-WebSocket-Version: 13',
+          ...(this.origin ? [`Origin: ${this.origin}`] : []),
           '',
           '',
         ].join('\r\n'));
@@ -112,7 +114,8 @@ class TestClient {
           const split = handshake.indexOf('\r\n\r\n');
           if (split === -1) return;
           const head = handshake.subarray(0, split).toString('utf8');
-          assert.match(head, /101 Switching Protocols/);
+          this.handshakeHead = head;
+          if (!/101 Switching Protocols/.test(head)) { resolve(); return; }
           upgraded = true;
           resolve();
           const rest = handshake.subarray(split + 4);
@@ -252,5 +255,33 @@ test('HTTP serve só a lista fechada, com cabeçalhos de segurança', async (t) 
   const unknown = await get(port, '/admin');
   assert.equal(unknown.status, 404);
   const health = await get(port, '/health');
-  assert.deepEqual(JSON.parse(health.body), { ok: true });
+  assert.deepEqual(JSON.parse(health.body), { ok: true, service: 'chat-tempo-real' });
+});
+
+test('CORS e origem: portfólio entra, origem estranha não', async (t) => {
+  assert.deepEqual(parseAllowedOrigins(''), ['https://paulohenriquesg77.github.io']);
+  assert.deepEqual(parseAllowedOrigins('https://a.example, https://b.example'),
+    ['https://a.example', 'https://b.example']);
+
+  const { httpServer, port } = await startServer();
+  t.after(() => httpServer.close());
+
+  const health = await new Promise((resolve, reject) => {
+    http.get({
+      host: '127.0.0.1', port, path: '/health',
+      headers: { Origin: 'https://paulohenriquesg77.github.io' },
+    }, (response) => {
+      response.resume();
+      response.on('end', () => resolve(response));
+    }).on('error', reject);
+  });
+  assert.equal(health.headers['access-control-allow-origin'], 'https://paulohenriquesg77.github.io');
+
+  const allowed = new TestClient(port, 'https://paulohenriquesg77.github.io');
+  const denied = new TestClient(port, 'https://site-estranho.example');
+  t.after(() => { allowed.close(); denied.close(); });
+  await allowed.connect();
+  assert.match(allowed.handshakeHead, /101 Switching Protocols/);
+  await denied.connect();
+  assert.match(denied.handshakeHead, /403 Forbidden/);
 });

@@ -1,0 +1,15 @@
+# Render (plano gratuito): New > Blueprint > este repositório.
+# O serviço free dorme sem uso e acorda na primeira conexão (demora ~1 min).
+services:
+  - type: web
+    name: chat-tempo-real
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://paulohenriquesg77.github.io
