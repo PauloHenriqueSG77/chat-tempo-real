@@ -83,4 +83,12 @@ mensagem, histórico, erro genérico e limite de flood).
 
 ---
 
+## Parâmetros de segurança e código limpo
+
+Regra permanente dos meus projetos (definida em 30/12/2026): revisar antes de publicar — nenhum segredo no frontend, entradas validadas, consultas parametrizadas, saída escapada contra XSS, permissão conferida em acesso por id (IDOR/BOLA), servidor sem chamar endereço arbitrário (SSRF), senha só com hash forte e salt, limite contra abuso de requisições, rotas administrativas sem exposição/enumeração e erro genérico para o usuário. Código limpo: nomes claros, funções pequenas com uma responsabilidade, erro explícito, testes das regras e refatoração sem mudar comportamento. Abaixo, o que se aplica **neste** projeto — sem afirmar proteção que ele não tem.
+
+- **Aplica:** nenhum segredo no frontend nem no projeto; apelido/sala/mensagem validados; mensagem exibida com `textContent` e `escapeHtml` testado (XSS); sala isola membros/histórico; origem cruzada não abre WebSocket; rate limit, payload máximo, teto de conexões, heartbeat, lista fechada de arquivos, erro genérico e cabeçalhos de segurança (CSP etc.).
+- **Não se aplica / ainda não tem:** login/senha (apelido não é identidade — não é chat privado nem de produção), banco/SQL, upload, pagamento e SSRF (servidor não busca URL de usuário). Histórico em memória some ao reiniciar.
+- **Código limpo:** responsabilidades separadas (servidor, WebSocket, salas, validação, rate limit) e testes de integração com clientes reais (8/8).
+
 <sub>oguro</sub>
