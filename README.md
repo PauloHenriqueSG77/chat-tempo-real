@@ -23,28 +23,21 @@ real é o servidor WebSocket deste repositório, rodando local. Hospedar o
 servidor de verdade exigiria um serviço com processo ligado (custo ou
 conta nova), então a troca foi: demo verificável no ar + código real aqui.
 
-Para testar sozinho, a demo traz **8 perfis fictícios já cadastrados**
-(sem senha, sem conta, presença simulada e marcada na tela): Ana (teste)
-e Elisa (teste) na sala `dados`; Bruno (teste) e Gabi (teste) em `java`;
-Carla (teste) e Felipe (teste) em `geral`; Diego (teste) e Heitor
-(teste) em `estudos`. Clicar em um perfil entra rápido na sala dele, que
-já abre com mensagens de exemplo marcadas “exemplo / perfil fictício” e
-respostas automáticas simuladas (dá para desligar). Presença de verdade
-continua sendo só a das abas do mesmo navegador — perfil de teste não é
-pessoa conectada, e isso está escrito na própria página.
+A tela inicial é limpa: apelido, sala e conversa. A navbar traz **Cadastro**
+e **Informações importantes**, que abrem em modal sem poluir o início.
+Para testar sozinho, ficam só **duas pessoas fictícias online** na sala
+`geral`: Carla (teste) e Felipe (teste), com mensagens de exemplo e
+respostas simuladas marcadas na tela. Presença de verdade continua sendo
+só a das abas do mesmo navegador — perfil de teste não é pessoa conectada.
 
-A demo também tem **cadastro local** e **alertas**, em seções próprias
-(Perfis de teste, Criar cadastro, Alertas, Sala). O cadastro fica só no
-`localStorage` do navegador — nome, sala favorita e bio, sem servidor e
-sem existir em outro aparelho. Senha é opcional e só de demonstração:
-guardamos apenas hash SHA-256 com salt, nunca o texto, e a página avisa
-para não usar senha real (hash local não protege contra quem tem acesso
-ao navegador). Os alertas avisam quando alguém entra ou manda mensagem
-em outra aba deste navegador, ou quando um perfil de teste responde:
-alerta visual na página, som curto opcional, contador no título da aba
-e Notification API com permissão do usuário. Limite honesto: sem
-servidor ligado não há push — uso em outro aparelho ou com a página
-fechada não alerta; isso exigiria o servidor WebSocket em produção.
+O cadastro fica só no `localStorage` do navegador — nome, sala favorita e
+bio, sem servidor e sem existir em outro aparelho. Senha é opcional e só
+de demonstração: guardamos apenas hash SHA-256 com salt, nunca o texto, e
+a página avisa para não usar senha real. Os alertas, dentro de
+**Informações importantes**, avisam quando alguém entra ou manda mensagem
+em outra aba deste navegador, ou quando um perfil de teste responde.
+Limite honesto: sem servidor ligado não há push — uso em outro aparelho
+ou com a página fechada não alerta.
 
 ## Como rodar
 
