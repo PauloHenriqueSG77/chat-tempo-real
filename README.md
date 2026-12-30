@@ -16,28 +16,27 @@ do Node.js — sem dependência externa.
 ## Demo hospedada
 
 **https://paulohenriquesg77.github.io/chat/** — página estática no GitHub
-Pages, grátis e sem cartão. Limite honesto: ela conversa entre **abas do
-mesmo navegador** (BroadcastChannel), com salas, presença e histórico
-local. Pessoas em outros aparelhos **não** se veem na demo; multiusuário
-real é o servidor WebSocket deste repositório, rodando local. Hospedar o
-servidor de verdade exigiria um serviço com processo ligado (custo ou
-conta nova), então a troca foi: demo verificável no ar + código real aqui.
+Pages, grátis e sem cartão, no estilo dos mensageiros corporativos: barra
+lateral com lista de conversas, busca, avatares com iniciais, presença e
+conversa aberta ao lado; no celular, lista e conversa alternam com botão
+de voltar.
 
-A tela inicial é limpa: apelido, sala e conversa. A navbar traz **Cadastro**
-e **Informações importantes**, que abrem em modal sem poluir o início.
-Para testar sozinho, ficam só **duas pessoas fictícias online** na sala
-`geral`: Carla (teste) e Felipe (teste), com mensagens de exemplo e
-respostas simuladas marcadas na tela. Presença de verdade continua sendo
-só a das abas do mesmo navegador — perfil de teste não é pessoa conectada.
+São seis conversas individuais — Carla, Felipe, Ana, Bruno, Elisa e Gabi
+(todos perfis fictícios) — e três grupos: Equipe de Dados, Backend Java e
+Geral da operação. Carla e Felipe ficam **online em destaque**. Cada
+mensagem enviada recebe resposta do chatbot daquela conversa, com
+contexto simples por palavra-chave (estoque, SQL, Power BI, Java,
+segurança…); nos grupos, dois membros respondem em sequência, com
+indicador de digitando. A navbar traz **Cadastro** e **Informações
+importantes** em modal.
 
-O cadastro fica só no `localStorage` do navegador — nome, sala favorita e
-bio, sem servidor e sem existir em outro aparelho. Senha é opcional e só
-de demonstração: guardamos apenas hash SHA-256 com salt, nunca o texto, e
-a página avisa para não usar senha real. Os alertas, dentro de
-**Informações importantes**, avisam quando alguém entra ou manda mensagem
-em outra aba deste navegador, ou quando um perfil de teste responde.
-Limite honesto: sem servidor ligado não há push — uso em outro aparelho
-ou com a página fechada não alerta.
+Limite honesto, escrito no modal: os perfis são chatbots fictícios
+rodando nesta página, o cadastro é só o nome salvo neste navegador e
+nada sai do aparelho. Pessoas em outros aparelhos **não** participam da
+demo; multiusuário real é o servidor WebSocket deste repositório,
+rodando local. Hospedar o servidor de verdade exigiria um serviço com
+processo ligado (custo ou conta nova), então a troca foi: demo
+verificável no ar + código real aqui.
 
 ## Como rodar
 
